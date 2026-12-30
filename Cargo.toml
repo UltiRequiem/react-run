@@ -10,11 +10,13 @@ edition = "2021"
 
 [dependencies]
 tokio = { version = "1.15.0", features = ["full"] }
-clap = { version = "3.0.10", features = ["derive"] }
+clap = { version = "4", features = ["derive"] }
 minreq = { version = "2.5.1", features = ["https"] }
 colored = "3"
 open = "4.0.1"
 url = "2"
-swc_common = { version = "0.17.2", features = ["tty-emitter"] }
-swc_ecma_parser = "0.87.1"
-swc = "0.120.4"
+swc_common = { version = "28", features = ["tty-emitter"] }
+swc_ecma_ast = "31"
+swc_ecma_parser = "48"
+swc_ecma_transforms_react = "59"
+swc = "86"
