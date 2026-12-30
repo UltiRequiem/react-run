@@ -1,11 +1,7 @@
 use clap::Parser;
 
 #[derive(Parser)]
-#[clap(
-    author = "UltiRequiem",
-    version = "0.3.1",
-    about = "Easily run React snippets"
-)]
+#[clap(author = "UltiRequiem", version, about = "Easily run React snippets")]
 pub struct Args {
     pub file: String,
     #[clap(short, long, default_value_t = 8080)]
