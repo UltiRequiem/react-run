@@ -3,7 +3,7 @@ use clap::Parser;
 #[derive(Parser)]
 #[clap(
     author = "UltiRequiem",
-    version = "0.3.1",
+    version,
     about = "Easily run React snippets"
 )]
 pub struct Args {
