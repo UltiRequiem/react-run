@@ -3,26 +3,56 @@ name: Build binaries
 on:
   release:
     types: [created]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach the binaries to
+        required: true
+
+permissions:
+  contents: write
 
 jobs:
   release:
     name: release ${{ matrix.target }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - target: x86_64-pc-windows-gnu
-            archive: zip
+            os: windows-latest
           - target: x86_64-unknown-linux-musl
-            archive: tar.gz tar.xz
+            os: ubuntu-latest
           - target: x86_64-apple-darwin
-            archive: zip
+            os: macos-latest
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v7
-      - name: Compile and release
-        uses: rust-build/rust-build.action@latest
+        with:
+          ref: ${{ env.TAG }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - if: contains(matrix.target, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: cargo build --release --locked --target "$TARGET"
+        shell: bash
+      - name: Upload
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RUSTTARGET: ${{ matrix.target }}
-          ARCHIVE_TYPES: ${{ matrix.archive }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="${GITHUB_REPOSITORY#*/}"
+          archive="${name}_${TAG}_${TARGET}"
+          cd "target/$TARGET/release"
+          if [[ "$TARGET" == *windows* ]]; then
+            archive="$archive.zip"
+            7z a "$archive" "$name.exe"
+          else
+            archive="$archive.tar.gz"
+            tar czf "$archive" "$name"
+          fi
+          gh release upload "$TAG" "$archive" --clobber
